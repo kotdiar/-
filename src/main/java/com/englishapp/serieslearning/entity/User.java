@@ -6,10 +6,14 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.util.HashSet;
+import java.util.Set;
+
 @Entity
 @Table(name = "users")
 @Getter
 @Setter
+@Inheritance
 @NoArgsConstructor
 @AllArgsConstructor
 public class User {
@@ -22,10 +26,12 @@ public class User {
     private String username;
 
     @Column(nullable = false)
-    private String password;
+    private String passwordHash;
 
-//    public User(String username, String password) {
-//        this.username = username;
-//        this.password = password;
-//    }
+    @Column(unique = true, nullable = false)
+    private String email;
+
+
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL)
+    private Set<Token> tokens = new HashSet<>();
 }

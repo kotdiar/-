@@ -345,7 +345,7 @@
         <h1>Регистрация</h1>
 
         <!-- Форма регистрации -->
-        <form class="register-form" action="/register" method="post">
+        <form class="register-form" id="registerForm">
 
             <!-- Логин -->
             <div class="input-wrapper">
@@ -449,4 +449,35 @@
 </div>
 
 </body>
+
+<script>
+    document.getElementById('registerForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const form = e.target;
+        const formData = new FormData(form);
+        const data = Object.fromEntries(formData.entries());
+
+        try {
+            const response = await fetch('/register', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(data)
+            });
+
+            if (response.status === 201) {
+                window.location.href = 'home';
+            } else {
+                const errorData = await response.json();
+                console.error('Ошибка регистрации:', errorData);
+                alert(Object.values(errorData).join('\n'));
+            }
+        } catch (err) {
+            console.error('Ошибка сети:', err);
+        }
+    });
+
+</script>
 </html>

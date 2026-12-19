@@ -3,16 +3,19 @@ server:
 
 spring:
   application:
-    name: serieslearning
+    name: serieslearningserieslearning
 
   datasource:
-    url: jdbc:postgresql://localhost:5432/users_db
+    url: jdbc:postgresql://localhost:5432/serieslearning
     username: postgres
-    password: admin
+    password: root
 
 
   jpa:
     hibernate:
       ddl-auto: update
 
+token:
+  # 30 days in milliseconds
+  expiration: 155_520_000_000
 

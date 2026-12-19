@@ -1,44 +1,57 @@
 
 package com.englishapp.serieslearning.controller;
 
-import com.englishapp.serieslearning.entity.User;
-import com.englishapp.serieslearning.repository.UserRepository;
+import com.englishapp.serieslearning.dto.RegistrationDto;
+import com.englishapp.serieslearning.service.AuthorizationService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseCookie;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.*;
+
+import java.time.Duration;
 
 @Controller
+@RequiredArgsConstructor
 public class AuthController {
 
-    @Autowired
-    private UserRepository userRepository;
 
-    @GetMapping("/register")
-    public String showRegisterPage() {
-        return "registerPage";
-    }
+    @Autowired
+    private AuthorizationService  authorizationService;
+
+    @Value("${token.expiration}")
+    private Long tokenExpiration;
+
+
+
+
 
     @PostMapping("/register")
-    public String registerUser(
-            @RequestParam("username") String username,
-            @RequestParam("email") String email,
-            @RequestParam("verificationCode") String verificationCode,
-            @RequestParam("password") String password,
-            @RequestParam("confirmPassword") String confirmPassword
-    ) {
+    public ResponseEntity<String> registerUser(@RequestBody @Valid RegistrationDto registrationDto) {
 
-        if (!password.equals(confirmPassword)) {
-            return "redirect:/register";
-        }
+        String token = authorizationService.registerUser(registrationDto);
 
-        User user = new User();
-        user.setUsername(username);
-        user.setPassword(password);
-
-        userRepository.save(user);
-
-        return "redirect:/home";
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .header(HttpHeaders.SET_COOKIE, generateToken(token).toString())
+                .body("redirect:/register");
     }
+
+
+    private ResponseCookie generateToken(String token) {
+        ResponseCookie cookie = ResponseCookie.from("Authorization", token)
+                .httpOnly(true)
+                .secure(false)
+                .path("/")
+                .maxAge(Duration.ofMillis(tokenExpiration))
+                .sameSite("Lax")
+                .build();
+
+        return cookie;
+    }
+
 }
