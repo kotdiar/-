@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>MVP Тренажёр</title>
+</head>
+<body>
+<h2>Тренажёр</h2>
+<p>Переведите фразу: <b th:text="${phrase}"></b></p>
+
+<form action="/mvp/check" method="post">
+    <input type="text" name="answer" placeholder="Ваш перевод" required>
+    <button type="submit">Проверить</button>
+</form>
+
+<p th:if="${result}" th:text="${result}" style="font-weight: bold;"></p>
+
+<hr>
+<a href="/">← На главную</a>
+</body>
+</html>

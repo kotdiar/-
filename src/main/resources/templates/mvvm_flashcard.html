@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>MVVM Флеш-карточки</title>
+    <style>
+        body { font-family: sans-serif; }
+        .card {
+            border: 2px solid #333; border-radius: 10px;
+            padding: 30px; width: 300px; text-align: center;
+            margin: 20px auto; font-size: 20px;
+        }
+        button { padding: 8px 16px; margin: 5px; cursor: pointer; }
+    </style>
+</head>
+<body>
+<h2 style="text-align:center;">MVVM Флеш-карточки</h2>
+
+<div class="card" id="card">
+    Загрузка...
+</div>
+
+<div style="text-align:center;">
+    <button onclick="prevCard()">← Назад</button>
+    <button onclick="flipCard()">Перевернуть</button>
+    <button onclick="nextCard()">Вперёд →</button>
+</div>
+
+<p id="counter" style="text-align:center;"></p>
+
+<script>
+    // ViewModel на клиенте — точная копия серверной
+    let vm = {
+        englishText: "",
+        russianText: "",
+        flipped: false,
+        currentIndex: 0,
+        totalCards: 0
+    };
+
+    // "Data Binding": любое изменение vm → вызов render()
+    function render() {
+        const cardEl = document.getElementById('card');
+        cardEl.innerText = vm.flipped ? vm.russianText : vm.englishText;
+
+        document.getElementById('counter').innerText =
+            `Карточка ${vm.currentIndex + 1} из ${vm.totalCards}`;
+    }
+
+    function loadCard(index) {
+        fetch(`/api/mvvm/card?index=${index}`)
+            .then(response => response.json())
+            .then(data => {
+                vm = data;
+                render();
+            });
+    }
+
+    function flipCard() {
+        vm.flipped = !vm.flipped;
+        render(); // View обновляется автоматически, контроллер не задействован
+    }
+
+    function nextCard() {
+        if (vm.currentIndex < vm.totalCards - 1) {
+            loadCard(vm.currentIndex + 1);
+        }
+    }
+
+    function prevCard() {
+        if (vm.currentIndex > 0) {
+            loadCard(vm.currentIndex - 1);
+        }
+    }
+
+    // При загрузке страницы
+    loadCard(0);
+</script>
+</body>
+</html>
