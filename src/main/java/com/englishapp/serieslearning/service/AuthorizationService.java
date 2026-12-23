@@ -24,9 +24,10 @@ public class AuthorizationService {
 
     public String registerUser(RegistrationDto  registrationDto) {
 
+        if(!registrationDto.password().equals(registrationDto.confirmPassword()))
+            throw new BadRequestException("Пароли не совпадают");
         if( userRepository.existsByUsername(registrationDto.username()) )
             throw new BadRequestException("Этот логин уже занят");
-
         if (userRepository.existsByEmail(registrationDto.email()))
             throw new BadRequestException("Эта почта уже используется");
 

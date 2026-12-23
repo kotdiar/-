@@ -13,6 +13,6 @@ public class PageController {
 
     @GetMapping("/register")
     public String showRegisterPage() {
-        return "registerPage";
+        return "register";
     }
 }

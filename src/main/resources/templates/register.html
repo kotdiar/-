@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Регистрация — SeriesLingua</title>
+    <link rel="stylesheet" href="/styles/register.css">
+</head>
+
+<body>
+
+<div class="register-page">
+
+    <!-- Панель регистрации поверх фоновой фотографии -->
+    <div class="right-side">
+
+        <!-- Логотип и авторизация -->
+        <div class="header">
+
+            <div class="logo">
+                <img src="/images/logo.png" alt="SeriesLingua">
+
+                <div class="logo-text">
+                    Series<span>Lingua</span>
+                </div>
+            </div>
+
+            <div class="login-link">
+                Уже есть аккаунт?
+                <a href="/login">Войти</a>
+            </div>
+
+        </div>
+
+        <!-- Заголовок -->
+        <h1>Регистрация</h1>
+
+        <!-- Форма регистрации -->
+        <form class="register-form" id="registerForm" novalidate>
+
+            <!-- Логин -->
+            <div class="input-wrapper">
+
+                <svg viewBox="0 0 24 24">
+                    <circle cx="12" cy="8" r="4"/>
+                    <path d="M4 21c0-4 3.5-7 8-7s8 3 8 7"/>
+                </svg>
+
+                <input
+                        type="text"
+                        name="username"
+                        placeholder="Логин"
+                        autocomplete="username"
+                        minlength="5"
+                        maxlength="15"
+                        pattern="[A-Za-z][A-Za-z0-9_]{4,14}"
+                        title="5–15 символов: латинские буквы, цифры и _, первая — буква"
+                        required>
+
+            </div>
+            <p class="error-message" id="usernameError"></p>
+
+            <!-- Email -->
+            <div class="email-block">
+
+                <div class="input-wrapper">
+
+                    <svg viewBox="0 0 24 24">
+                        <rect x="3" y="5" width="18" height="14" rx="1"/>
+                        <path d="m3 6 9 7 9-7"/>
+                    </svg>
+
+                    <input
+                            type="email"
+                            name="email"
+                            placeholder="Email"
+                            autocomplete="email"
+                            required>
+
+                </div>
+
+                <p class="error-message" id="emailError"></p>
+
+                <button type="button" class="send-code">
+                    Отправить код подтверждения
+                </button>
+
+            </div>
+
+            <!-- Код подтверждения -->
+            <div class="input-wrapper">
+
+                <svg viewBox="0 0 24 24">
+                    <path d="M12 2 3 6v6c0 5 4 8.5 9 10 5-1.5 9-5 9-10V6z"/>
+                    <path d="m8 12 3 3 5-6"/>
+                </svg>
+
+                <input
+                        type="text"
+                        name="verificationCode"
+                        placeholder="Код подтверждения"
+                        inputmode="numeric"
+                        minlength="6"
+                        maxlength="6"
+                        pattern="\d{6}"
+                        title="Код из 6 цифр"
+                        required>
+
+            </div>
+            <p class="error-message" id="verificationCodeError"></p>
+
+            <!-- Пароль -->
+            <div class="input-wrapper">
+
+                <svg viewBox="0 0 24 24">
+                    <rect x="4" y="10" width="16" height="12" rx="2"/>
+                    <path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+                    <circle cx="12" cy="16" r="1.5"/>
+                </svg>
+
+                <input
+                        type="password"
+                        name="password"
+                        placeholder="Пароль"
+                        autocomplete="new-password"
+                        minlength="5"
+                        maxlength="20"
+                        pattern="(?=.*[A-Za-z])(?=.*\d)\S{5,20}"
+                        title="5–20 символов без пробелов: минимум одна латинская буква и одна цифра"
+                        required>
+
+            </div>
+            <p class="error-message" id="passwordError"></p>
+
+            <!-- Повтор пароля -->
+            <div class="input-wrapper">
+
+                <svg viewBox="0 0 24 24">
+                    <rect x="4" y="10" width="16" height="12" rx="2"/>
+                    <path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+                    <circle cx="12" cy="16" r="1.5"/>
+                </svg>
+
+                <input
+                        type="password"
+                        name="confirmPassword"
+                        placeholder="Повторите пароль"
+                        autocomplete="new-password"
+                        minlength="5"
+                        maxlength="20"
+                        required>
+
+            </div>
+            <p class="error-message" id="confirmPasswordError"></p>
+
+            <p class="error-message form-error" id="formError"></p>
+
+            <!-- Кнопка регистрации -->
+            <button type="submit" class="submit-button">
+                Зарегистрироваться
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+<script>
+    const form = document.getElementById('registerForm');
+    const formError = document.getElementById('formError');
+
+    const rules = {
+        username(value) {
+            if (!value) return 'Введите логин';
+            if (!/^[A-Za-z][A-Za-z0-9_]{4,14}$/.test(value))
+                return 'Логин должен содержать 5-15 символов и начинаться с латинской буквы';
+            return '';
+        },
+        email(value) {
+            if (!value) return 'Введите email';
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value))
+                return 'Некорректный email';
+            return '';
+        },
+        verificationCode(value) {
+            if (!value) return 'Введите код подтверждения';
+            if (!/^\d{6}$/.test(value))
+                return 'Код должен состоять из 6 цифр';
+            return '';
+        },
+        password(value) {
+            if (!value) return 'Введите пароль';
+            if (!/^(?=.*[A-Za-z])(?=.*\d)\S{5,20}$/.test(value))
+                return 'Пароль должен содержать 5-20 символов без пробелов, включая латинские буквы и цифры';
+            return '';
+        },
+        confirmPassword(value) {
+            if (!value) return 'Повторите пароль';
+            if (value !== form.elements.password.value)
+                return 'Пароли не совпадают';
+            return '';
+        }
+    };
+
+    function setError(name, message) {
+        const input = form.elements[name];
+        const error = document.getElementById(name + 'Error');
+
+        input.classList.toggle('invalid', Boolean(message));
+        error.textContent = message;
+    }
+
+    function validateField(name) {
+        let value = form.elements[name].value;
+
+        if (name !== 'password' && name !== 'confirmPassword') {
+            value = value.trim();
+        }
+
+        const message = rules[name](value);
+        setError(name, message);
+        return !message;
+    }
+
+    function validateAll() {
+        let firstInvalid = null;
+
+        for (const name of Object.keys(rules)) {
+            if (!validateField(name) && !firstInvalid) {
+                firstInvalid = form.elements[name];
+            }
+        }
+
+        if (firstInvalid) firstInvalid.focus();
+        return !firstInvalid;
+    }
+
+    function showServerErrors(errorData) {
+        let hasMessage = false;
+
+        for (const [key, message] of Object.entries(errorData)) {
+            if (key in rules) {
+                setError(key, message);
+            } else {
+                formError.textContent = message;
+                hasMessage = true;
+            }
+        }
+
+        if (!hasMessage && Object.keys(errorData).length === 0) {
+            formError.textContent = 'Не удалось зарегистрироваться. Попробуйте ещё раз.';
+        }
+
+        const firstInvalid = form.querySelector('.invalid');
+        if (firstInvalid) firstInvalid.focus();
+    }
+
+    for (const name of Object.keys(rules)) {
+        const input = form.elements[name];
+
+        input.addEventListener('input', () => {
+            if (input.classList.contains('invalid')) {
+                validateField(name);
+            }
+
+            if (name === 'password' && form.elements.confirmPassword.value) {
+                validateField('confirmPassword');
+            }
+
+            formError.textContent = '';
+        });
+    }
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        formError.textContent = '';
+
+        if (!validateAll()) return;
+
+        const data = Object.fromEntries(new FormData(form).entries());
+        data.username = data.username.trim();
+        data.email = data.email.trim();
+        data.verificationCode = data.verificationCode.trim();
+
+        try {
+            const response = await fetch('/register', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(data)
+            });
+
+            if (response.status === 201) {
+                window.location.href = '/home';
+                return;
+            }
+
+            const errorData = await response.json().catch(() => ({}));
+            showServerErrors(errorData);
+        } catch (err) {
+            console.error('Ошибка сети:', err);
+            formError.textContent = 'Не удалось отправить форму. Проверьте соединение.';
+        }
+    });
+</script>
+</body>
+</html>
