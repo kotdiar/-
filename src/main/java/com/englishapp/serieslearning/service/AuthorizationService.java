@@ -9,6 +9,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import com.englishapp.serieslearning.dto.LoginDto;
+import com.englishapp.serieslearning.repository.TokenRepository;
+
 import java.util.Set;
 import java.util.UUID;
 
@@ -18,6 +21,9 @@ public class AuthorizationService {
 
     @Autowired
     private UserRepository userRepository;
+
+    @Autowired
+    private TokenRepository tokenRepository;
 
     @Autowired
     private PasswordEncoder passwordEncoder;
@@ -52,13 +58,26 @@ public class AuthorizationService {
         return tokenValue;
     }
 
+    public String authenticate(LoginDto loginDto) {
+        User user = userRepository.findByUsername(loginDto.username())
+                .orElseThrow(() -> new BadRequestException("Неверный логин или пароль"));
 
+        if (!passwordEncoder.matches(loginDto.password(), user.getPasswordHash()))
+            throw new BadRequestException("Неверный логин или пароль");
+
+        Token token = new Token();
+        token.setValue(generateToken());
+        token.setUser(user);
+        tokenRepository.save(token);
+
+        return token.getValue();
+    }
+
+    public void logout(String tokenValue) {
+        tokenRepository.findByValue(tokenValue).ifPresent(tokenRepository::delete);
+    }
     private String generateToken() {
         return UUID.randomUUID().toString();
     }
-
-
-    // TODO add method for authorization
-    // for checking password equals: passwordEncoder.matches("input_password", "passwordHash"); -> true/false
 
 }

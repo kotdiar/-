@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Ошибка — SeriesLingua</title>
+    <link rel="stylesheet" href="/styles/register.css">
+</head>
+<body>
+<div class="register-page">
+    <div class="right-side" style="text-align:center;">
+        <h1 id="code">Ошибка</h1>
+        <p id="text" style="font-size:22px; margin-bottom:30px;"></p>
+        <a href="/static" class="submit-button" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;">
+            На главную
+        </a>
+    </div>
+</div>
+<script>
+    const code = new URLSearchParams(location.search).get('code') || '500';
+    const texts = { '404': 'Страница не найдена', '403': 'Доступ запрещён', '500': 'Внутренняя ошибка сервера' };
+    document.getElementById('code').textContent = 'Ошибка ' + code;
+    document.getElementById('text').textContent = texts[code] || 'Что-то пошло не так';
+</script>
+</body>
+</html>

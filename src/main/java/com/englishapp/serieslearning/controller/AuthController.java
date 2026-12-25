@@ -1,6 +1,7 @@
 
 package com.englishapp.serieslearning.controller;
 
+import com.englishapp.serieslearning.dto.LoginDto;
 import com.englishapp.serieslearning.dto.RegistrationDto;
 import com.englishapp.serieslearning.service.AuthorizationService;
 import jakarta.validation.Valid;
@@ -27,10 +28,6 @@ public class AuthController {
     @Value("${token.expiration}")
     private Long tokenExpiration;
 
-
-
-
-
     @PostMapping("/register")
     public ResponseEntity<String> registerUser(@RequestBody @Valid RegistrationDto registrationDto) {
 
@@ -41,17 +38,43 @@ public class AuthController {
                 .body("redirect:/register");
     }
 
+    @PostMapping("/login")
+    public ResponseEntity<String> loginUser(@RequestBody @Valid LoginDto loginDto) {
+        String token = authorizationService.authenticate(loginDto);
+
+        return ResponseEntity.ok()
+                .header(HttpHeaders.SET_COOKIE, generateToken(token).toString())
+                .body("ok");
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<String> logoutUser(@CookieValue(name = "Authorization", required = false) String token) {
+        if (token != null) {
+            authorizationService.logout(token);
+        }
+
+        ResponseCookie expiredCookie = ResponseCookie.from("Authorization", "")
+                .httpOnly(true)
+                .secure(false)
+                .path("/")
+                .maxAge(0)
+                .sameSite("Lax")
+                .build();
+
+        return ResponseEntity.ok()
+                .header(HttpHeaders.SET_COOKIE, expiredCookie.toString())
+                .body("ok");
+    }
+
 
     private ResponseCookie generateToken(String token) {
-        ResponseCookie cookie = ResponseCookie.from("Authorization", token)
+        return ResponseCookie.from("Authorization", token)
                 .httpOnly(true)
                 .secure(false)
                 .path("/")
                 .maxAge(Duration.ofMillis(tokenExpiration))
                 .sameSite("Lax")
                 .build();
-
-        return cookie;
     }
 
 }

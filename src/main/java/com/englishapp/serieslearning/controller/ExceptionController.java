@@ -19,7 +19,6 @@ public class ExceptionController implements ErrorController {
         Object status = request.getAttribute(RequestDispatcher.ERROR_STATUS_CODE);
         int statusCode = (status != null) ? Integer.parseInt(status.toString()) : 500;
 
-        // TODO add error-page
         return ResponseEntity.status(HttpStatus.FOUND)
                 .location(URI.create("/error-page.html?code=" + statusCode))
                 .build();

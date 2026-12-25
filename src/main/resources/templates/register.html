@@ -171,12 +171,12 @@
     const formError = document.getElementById('formError');
 
     const rules = {
-        username(value) {
-            if (!value) return 'Введите логин';
-            if (!/^[A-Za-z][A-Za-z0-9_]{4,14}$/.test(value))
-                return 'Логин должен содержать 5-15 символов и начинаться с латинской буквы';
-            return '';
-        },
+        // username(value) {
+        //     if (!value) return 'Введите логин';
+        //     if (!/^[A-Za-z][A-Za-z0-9_]{4,14}$/.test(value))
+        //         return 'Логин должен содержать 5-15 символов и начинаться с латинской буквы';
+        //     return '';
+        // },
         email(value) {
             if (!value) return 'Введите email';
             if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value))
@@ -189,12 +189,12 @@
                 return 'Код должен состоять из 6 цифр';
             return '';
         },
-        password(value) {
-            if (!value) return 'Введите пароль';
-            if (!/^(?=.*[A-Za-z])(?=.*\d)\S{5,20}$/.test(value))
-                return 'Пароль должен содержать 5-20 символов без пробелов, включая латинские буквы и цифры';
-            return '';
-        },
+        // password(value) {
+        //     if (!value) return 'Введите пароль';
+        //     if (!/^(?=.*[A-Za-z])(?=.*\d)\S{5,20}$/.test(value))
+        //         return 'Пароль должен содержать 5-20 символов без пробелов, включая латинские буквы и цифры';
+        //     return '';
+        // },
         confirmPassword(value) {
             if (!value) return 'Повторите пароль';
             if (value !== form.elements.password.value)

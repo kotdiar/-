@@ -15,4 +15,7 @@ public class PageController {
     public String showRegisterPage() {
         return "register";
     }
+
+    @GetMapping("/login")
+    public String showLoginPage()  {return "authorization"; }
 }

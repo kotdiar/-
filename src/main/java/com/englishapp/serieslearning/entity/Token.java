@@ -19,7 +19,7 @@ public class Token {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    @Column(nullable = false)
+    @Column(nullable = false, unique = true)
     private String value;
 
     @ManyToOne(fetch = FetchType.EAGER)

@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Авторизация — SeriesLingua</title>
+    <link rel="stylesheet" href="/styles/register.css">
+    <link rel="stylesheet" href="/styles/authorization.css">
+</head>
+
+<body>
+
+<div class="register-page">
+
+    <!-- Панель авторизации поверх фоновой фотографии -->
+    <div class="right-side login-panel">
+
+        <!-- Логотип -->
+        <div class="header">
+            <div class="logo">
+                <img src="/images/logo.png" alt="SeriesLingua">
+                <div class="logo-text">
+                    Series<span>Lingua</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Заголовок -->
+        <h1>Авторизация</h1>
+
+        <!-- Форма входа -->
+        <form class="register-form login-form" id="loginForm" novalidate>
+
+            <!-- Логин -->
+            <div class="input-wrapper">
+                <svg viewBox="0 0 24 24">
+                    <circle cx="12" cy="8" r="4"/>
+                    <path d="M4 21c0-4 3.5-7 8-7s8 3 8 7"/>
+                </svg>
+
+                <input
+                        type="text"
+                        name="username"
+                        placeholder="Логин"
+                        autocomplete="username"
+                        required>
+            </div>
+            <p class="error-message" id="usernameError"></p>
+
+            <!-- Пароль -->
+            <div class="input-wrapper">
+                <svg viewBox="0 0 24 24">
+                    <rect x="4" y="10" width="16" height="12" rx="2"/>
+                    <path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+                    <circle cx="12" cy="16" r="1.5"/>
+                </svg>
+
+                <input
+                        type="password"
+                        name="password"
+                        placeholder="Пароль"
+                        autocomplete="current-password"
+                        required>
+            </div>
+            <p class="error-message" id="passwordError"></p>
+
+            <!-- Ссылка восстановления пароля (пока заглушка) -->
+            <a href="#" class="forgot-link">Забыли пароль?</a>
+
+            <!-- Общая ошибка формы -->
+            <p class="error-message form-error" id="formError"></p>
+
+            <!-- Нижний блок -->
+            <div class="login-bottom">
+                <p class="register-link">
+                    Нет аккаунта? <a href="/register">Зарегистрироваться</a>
+                </p>
+
+                <button type="submit" class="submit-button">
+                    Войти
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+<script>
+    const form = document.getElementById('loginForm');
+    const formError = document.getElementById('formError');
+
+    const rules = {
+        username(value) {
+            return value ? '' : 'Введите логин';
+        },
+        password(value) {
+            return value ? '' : 'Введите пароль';
+        }
+    };
+
+    function setError(name, message) {
+        const input = form.elements[name];
+        const error = document.getElementById(name + 'Error');
+
+        input.classList.toggle('invalid', Boolean(message));
+        error.textContent = message;
+    }
+
+    function validateField(name) {
+        const value = form.elements[name].value.trim();
+        const message = rules[name](value);
+
+        setError(name, message);
+        return !message;
+    }
+
+    function validateAll() {
+        let firstInvalid = null;
+
+        for (const name of Object.keys(rules)) {
+            if (!validateField(name) && !firstInvalid) {
+                firstInvalid = form.elements[name];
+            }
+        }
+
+        if (firstInvalid) firstInvalid.focus();
+        return !firstInvalid;
+    }
+
+    function showServerErrors(errorData) {
+        let hasMessage = false;
+
+        for (const [key, message] of Object.entries(errorData)) {
+            if (key in rules) {
+                setError(key, message);
+            } else {
+                formError.textContent = message;
+                hasMessage = true;
+            }
+        }
+
+        if (!hasMessage && Object.keys(errorData).length === 0) {
+            formError.textContent = 'Не удалось войти. Попробуйте ещё раз.';
+        }
+
+        const firstInvalid = form.querySelector('.invalid');
+        if (firstInvalid) firstInvalid.focus();
+    }
+
+    for (const name of Object.keys(rules)) {
+        const input = form.elements[name];
+
+        input.addEventListener('input', () => {
+            if (input.classList.contains('invalid')) {
+                validateField(name);
+            }
+            formError.textContent = '';
+        });
+    }
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        formError.textContent = '';
+
+        if (!validateAll()) return;
+
+        const data = {
+            username: form.elements.username.value.trim(),
+            password: form.elements.password.value
+        };
+
+        try {
+            const response = await fetch('/login', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(data)
+            });
+
+            if (response.ok) {
+                window.location.href = '/home';
+                return;
+            }
+
+            const errorData = await response.json().catch(() => ({}));
+            showServerErrors(errorData);
+        } catch (err) {
+            console.error('Ошибка сети:', err);
+            formError.textContent = 'Не удалось отправить форму. Проверьте соединение.';
+        }
+    });
+</script>
+</body>
+</html>
